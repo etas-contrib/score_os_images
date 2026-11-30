@@ -42,7 +42,7 @@ class ReleaseMacroEmptyPackagesTest(unittest.TestCase):
                         )
 
         with tarfile.open(archive, "r:gz") as release:
-            with release.extractfile("qemu_config.json.template") as template:
+            with release.extractfile("qemu_config.template.json") as template:
                 archived_config = json.load(template)
         with config.open(encoding="utf-8") as config_file:
             self.assertEqual(json.load(config_file), archived_config)

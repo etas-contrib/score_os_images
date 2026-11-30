@@ -35,7 +35,7 @@ exports_files(
         "kas.yml",
         "meta-score/conf/layer.conf",
         "meta-score/recipes-images/score-image/score-image_1.0.bb",
-        "qemu_config.template",
+        "qemu_config.template.json",
     ],
     visibility = ["//visibility:public"],
 )
@@ -217,17 +217,16 @@ genrule(
         ":image",
         ":kernel",
         ":ssh_target_key",
-        "qemu_config.template",
+        "qemu_config.template.json",
     ],
     outs = ["score-image-trixie-ebclfsa-ebcl-qemuarm64-test.tar.gz"],
     cmd = """
         tar --dereference -czf "$@" \\
             --transform='s|.*/||' \\
-            --transform='s|^qemu_config\\.template$$|qemu_config.json.template|' \\
             "$(location :image)" \\
             "$(location :kernel)" \\
             "$(location :ssh_target_key)" \\
-            "$(location qemu_config.template)"
+            "$(location qemu_config.template.json)"
     """,
     tags = ["manual"],
     visibility = ["//score/tests:__subpackages__"],
@@ -236,7 +235,7 @@ genrule(
 qemu_config(
     name = "qemu_config",
     out = "qemu_config.json",
-    template = "qemu_config.template",
+    template = "qemu_config.template.json",
     visibility = ["//visibility:public"],
 )
 
@@ -245,7 +244,7 @@ qemu_config(
         name = "release-" + machine,
         srcs = [
             "kas.yml",
-            "qemu_config.template",
+            "qemu_config.template.json",
             "@eb_corbos_toolkit//:BUILD.bazel",
             "@eb_corbos_toolkit//:sources",
         ] + IMAGE_PACKAGES + glob(["meta-score/**"]),
@@ -277,7 +276,7 @@ sh_test(
     srcs = ["build_image_test.sh"],
     data = [
         ":build_image.sh",
-        ":qemu_config.template",
+        ":qemu_config.template.json",
     ],
     visibility = ["//visibility:private"],
 )

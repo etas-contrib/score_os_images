@@ -51,8 +51,8 @@ config=$(realpath "$2")
 output=$(realpath "$3")
 shift 3
 sources=$(dirname "$config")
-if [[ "$release" == true && "$machine" == ebcl-qemuarm64 && ! -f "$sources/qemu_config.template" ]]; then
-    echo "Error: QEMU configuration template is missing: $sources/qemu_config.template" >&2
+if [[ "$release" == true && "$machine" == ebcl-qemuarm64 && ! -f "$sources/qemu_config.template.json" ]]; then
+    echo "Error: QEMU configuration template is missing: $sources/qemu_config.template.json" >&2
     exit 1
 fi
 # Keep the workspace on the same filesystem visible to the Docker daemon.
@@ -177,8 +177,7 @@ if [[ "$release" == true ]]; then
     # The disk image contains development SSH server host keys.
     archive_members=("$image.wic" "$image-vmlinux" "$image.spdx.json" "$image-ssh-target-key")
     if [[ "$machine" == ebcl-qemuarm64 ]]; then
-        cp "$sources/qemu_config.template" "$work/qemu_config.json.template"
-        archive_members+=(-C "$work" qemu_config.json.template)
+        archive_members+=(-C "$sources" qemu_config.template.json)
     fi
     tar --sparse -czf "$output/$image.tar.gz" -C "$deploy" \
         "${archive_members[@]}"

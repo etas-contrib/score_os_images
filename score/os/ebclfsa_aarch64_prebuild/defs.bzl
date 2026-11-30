@@ -35,6 +35,7 @@ def ebclfsa_aarch64_prebuild(base_image, packages = [], ssh_target_key = None, v
             "base/vanilla.wic",
             "base/vanilla-vmlinux",
             "base/ssh_target_key",
+            "base/qemu_config.template.json",
         ]
         key_source = "base/ssh_target_key"
         extraction_option = ""
@@ -42,6 +43,7 @@ def ebclfsa_aarch64_prebuild(base_image, packages = [], ssh_target_key = None, v
         extraction_outs = [
             "base/vanilla.wic",
             "base/vanilla-vmlinux",
+            "base/qemu_config.template.json",
         ]
         key_source = ssh_target_key
         extraction_option = " --without-key"
@@ -79,15 +81,6 @@ def ebclfsa_aarch64_prebuild(base_image, packages = [], ssh_target_key = None, v
         srcs = [key_source],
         tags = ["manual"] + tags,
         visibility = public_visibility,
-    )
-
-    native.genrule(
-        name = "extract_qemu_config_template",
-        srcs = [base_image],
-        outs = ["qemu_config.template.json"],
-        cmd = "tar -xOzf $(location %s) qemu_config.json.template > $@" % base_image,
-        tags = ["manual"] + tags,
-        visibility = ["//visibility:private"],
     )
 
     if packages:
@@ -137,6 +130,6 @@ def ebclfsa_aarch64_prebuild(base_image, packages = [], ssh_target_key = None, v
         out = "qemu_config.json",
         key = ":ssh_target_key",
         tags = ["manual"] + tags,
-        template = ":extract_qemu_config_template",
+        template = "base/qemu_config.template.json",
         visibility = public_visibility,
     )

@@ -65,7 +65,7 @@ prefers a DHCP-provided default gateway when available. The file is packaged as
 `score-network-config`, which [kas.yml](kas.yml) selects through
 `EBCLFSA_FASTDEV_NETWORK_CONFIG` in place of the toolkit's
 `ebclfsa-fastdev-network` package. It therefore matches the addresses in
-[`qemu_config.template`](qemu_config.template).
+[`qemu_config.template.json`](qemu_config.template.json).
 
 ## Selecting packages
 
@@ -128,7 +128,7 @@ following the upstream toolkit's archive layout:
 
 - `score-image-trixie-ebclfsa-<machine>.tar.gz`: disk image, kernel, image
   SPDX metadata and the generated development SSH private key. The QEMU archive
-  also includes `qemu_config.json.template`, the image's QEMU configuration template.
+  also includes `qemu_config.template.json`, the image's QEMU configuration template.
 - `score-image-sdk-trixie-ebclfsa-<machine>.tar.gz`: cross-compilation SDK sysroot.
 - `score-image-sdk-trixie-ebclfsa-<machine>.spdx.json`: SDK SPDX metadata.
 - `score-image-trixie-ebclfsa-<machine>.sha256`: checksums of the three assets.

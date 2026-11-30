@@ -112,10 +112,14 @@ def extract(archive_path: Path, output_dir: Path, without_key: bool) -> None:
                 f"mismatched -ssh-target-key for {image_name}: {key_candidates[0]}"
             )
 
+        if "qemu_config.template.json" not in members:
+            raise ArchiveError("missing qemu_config.template.json")
+
         output_dir.mkdir(parents=True, exist_ok=True)
         outputs = [
             (image_name, output_dir / "vanilla.wic"),
             (kernel_name, output_dir / "vanilla-vmlinux"),
+            ("qemu_config.template.json", output_dir / "qemu_config.template.json"),
         ]
         if not without_key:
             outputs.append((key_name, output_dir / "ssh_target_key"))

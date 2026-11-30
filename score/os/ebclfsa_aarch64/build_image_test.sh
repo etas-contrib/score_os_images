@@ -21,7 +21,7 @@ export fixture
 mkdir -p "$fixture/toolkit"/{kas,layers,.devcontainer} \
     "$fixture/source/meta-score" "$fixture/deb/DEBIAN"
 printf 'header:\n  version: 18\n' > "$fixture/source/kas.yml"
-cp "$(dirname "$script")/qemu_config.template" "$fixture/source/qemu_config.template"
+cp "$(dirname "$script")/qemu_config.template.json" "$fixture/source/qemu_config.template.json"
 cat > "$fixture/deb/DEBIAN/control" <<EOF
 Package: score-test
 Version: 1.0
@@ -100,8 +100,8 @@ for test_machine in ebcl-qemuarm64 rpi4b; do
         tar -tzf "$image.tar.gz" > contents
         if [[ $test_machine == ebcl-qemuarm64 ]]; then
             [[ $(wc -l < contents) == 5 ]]
-            grep -Fx 'qemu_config.json.template' contents
-            tar -xOzf "$image.tar.gz" qemu_config.json.template | cmp - "$fixture/source/qemu_config.template"
+            grep -Fx 'qemu_config.template.json' contents
+            tar -xOzf "$image.tar.gz" qemu_config.template.json | cmp - "$fixture/source/qemu_config.template.json"
         else
             [[ $(wc -l < contents) == 4 ]]
         fi
@@ -149,13 +149,13 @@ if bash "$script" --release invalid "$fixture/toolkit" \
 fi
 grep -F 'unsupported release machine: invalid' "$fixture/invalid.log"
 
-rm "$fixture/source/qemu_config.template"
+rm "$fixture/source/qemu_config.template.json"
 if bash "$script" --release ebcl-qemuarm64 "$fixture/toolkit" \
     "$fixture/source/kas.yml" "$fixture/missing" > "$fixture/missing-template.log" 2>&1; then
     echo "Error: missing QEMU configuration template did not fail the build" >&2
     exit 1
 fi
-grep -F "Error: QEMU configuration template is missing: $fixture/source/qemu_config.template" \
+grep -F "Error: QEMU configuration template is missing: $fixture/source/qemu_config.template.json" \
     "$fixture/missing-template.log"
 [[ -z $(find "$fixture/missing" -mindepth 1 -print -quit) ]]
 echo "Image build script tests passed"
