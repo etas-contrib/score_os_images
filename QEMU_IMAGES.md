@@ -16,7 +16,7 @@ OS targets are located in `score/os/$os_name`.
 | `ebclfsa_aarch64_prebuild` | Makro for downloading and customizing the prebuilt EBcLfSA image | aarch64 |
 | `autosd` | AutoSD Bootc pre-built images  | aarch64, x86_64 |
 
-All images expose `:image`, `:ssh_target_key` and `:qemu_config`.
+Most images expose `:image`, `:ssh_target_key` and `:qemu_config`.
 Both EBcLfSA variants additionally expose `:kernel`.
 
 | Target | Content |

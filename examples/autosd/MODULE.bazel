@@ -17,7 +17,7 @@ bazel_dep(name = "rules_pkg", version = "1.2.0")
 
 # Consume this repository as an external module. A real project would pin a
 # released version instead of overriding it with a local path.
-bazel_dep(name = "score_os_images")
+bazel_dep(name = "score_os_images", version = "0.0.5")
 
 # Overrides only apply in the root module, so mirror the one of score_os_images.
 bazel_dep(name = "rules_oci", version = "2.3.1")

@@ -13,14 +13,20 @@
 
 package(default_visibility = ["//visibility:public"])
 
+# AutoSD QEMU
 alias(
-    name = "image",
-    actual = "//score/os/autosd/image:qemu_disk",
+    name = "image_disk_qemu",
+    actual = "//score/os/autosd/image/qemu:bootc_disk",
 )
 
 alias(
-    name = "image_bootc",
-    actual = "//score/os/autosd/image:bootc_qemu",
+    name = "image_oci_qemu",
+    actual = "//score/os/autosd/image/qemu:bootc_oci",
+)
+
+alias(
+    name = "archive_oci_qemu",
+    actual = "//score/os/autosd/image/qemu:bootc_oci_archive",
 )
 
 alias(
@@ -29,4 +35,20 @@ alias(
         "@platforms//cpu:x86_64": "//score/os/autosd/itf:qemu_config_x86_64",
         "@platforms//cpu:aarch64": "//score/os/autosd/itf:qemu_config_aarch64.json",
     }),
+)
+
+# AutoSD EBBR
+alias(
+    name = "image_disk_ebbr",
+    actual = "//score/os/autosd/image/ebbr:bootc_disk",
+)
+
+alias(
+    name = "image_oci_ebbr",
+    actual = "//score/os/autosd/image/ebbr:bootc_oci",
+)
+
+alias(
+    name = "archive_oci_ebbr",
+    actual = "//score/os/autosd/image/ebbr:bootc_oci_archive",
 )

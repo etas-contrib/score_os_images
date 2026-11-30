@@ -39,7 +39,7 @@ pkg_tar(
 
 oci_image(
     name = "image",
-    base = "@score_os_images//score/os/autosd:image_bootc",
+    base = "@score_os_images//score/os/autosd:image_oci_qemu",
     tars = [":hello_layer"],
 )
 

@@ -22,12 +22,12 @@ py_itf_test(
     args = [
         "--keep-target",  # needed because of bootc
         "--qemu-config=$(location @score_os_images//score/os/autosd:qemu_config)",
-        "--qemu-rootfs=$(location @score_os_images//score/os/autosd:image)",
+        "--qemu-rootfs=$(location @score_os_images//score/os/autosd:image_disk_qemu)",
         "--bootc-oci-archive=$(location //:archive)",
     ],
     data = [
         "//:archive",
-        "@score_os_images//score/os/autosd:image",
+        "@score_os_images//score/os/autosd:image_disk_qemu",
         "@score_os_images//score/os/autosd:qemu_config",
     ],
     plugins = ["@score_itf//score/itf/plugins:qemu_plugin"],

@@ -36,6 +36,8 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_pkg", version = "1.2.0")
 bazel_dep(name = "rules_shell", version = "0.6.1")
 
+bazel_dep(name = "score_bazel_platforms", version = "1.3.0", dev_dependency = True)
+
 # QEMU integration test framework
 bazel_dep(name = "score_itf", version = "0.7.0", dev_dependency = True)
 git_override(
@@ -179,6 +181,13 @@ http_file(
     url = "https://download.eclipse.org/autosd/disk-images/eclipse-autosd-bootc-qemu-aarch64.qcow2.xz",
 )
 
+http_file(
+    name = "eclipse_autosd10_ebbr_aarch64",
+    downloaded_file_path = "eclipse-autosd-bootc-ebbr-aarch64.img.xz",
+    sha256 = "0d7cc46213c72200aa4417a00fc9e5f9f439ab1e42363529e0421a0781674897",
+    url = "https://download.eclipse.org/autosd/disk-images/eclipse-autosd-bootc-ebbr-aarch64.img.xz",
+)
+
 oci.pull(
     name = "eclipse_autosd10_qemu",
     digest = "sha256:91560c5c7e80b00347ad0ce8de0ec38c3682b989d3ca2bc63cb35976cb518c5c",
@@ -189,8 +198,19 @@ oci.pull(
     ],
     tag = "latest",
 )
+oci.pull(
+    name = "eclipse_autosd10_ebbr",
+    digest = "sha256:f067f3c02d9dc58f0641aa9713155878a78b9ed41261b5a8a745403edac59f25",
+    image = "ghcr.io/eclipse-autosd/eclipse-autosd-bootc-ebbr",
+    platforms = [
+        "linux/arm64",
+    ],
+    tag = "latest",
+)
 use_repo(
     oci,
+    "eclipse_autosd10_ebbr",
+    "eclipse_autosd10_ebbr_linux_arm64",
     "eclipse_autosd10_qemu",
     "eclipse_autosd10_qemu_linux_amd64",
     "eclipse_autosd10_qemu_linux_arm64",

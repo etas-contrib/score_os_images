@@ -10,3 +10,7 @@ test --test_output=errors
 build:qemu-integration --build_tag_filters=qemu-integration
 test:qemu-integration --test_tag_filters=qemu-integration
 test:qemu-integration --run_under=@score_itf//scripts:run_under_qemu
+
+# Local, untracked overrides (e.g. UEFI firmware paths).
+try-import %workspace%/user.bazelrc
+try-import %workspace%/devcontainer.bazelrc
