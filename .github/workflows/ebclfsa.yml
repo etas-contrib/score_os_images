@@ -12,18 +12,7 @@
 # *******************************************************************************
 name: "EBcLfSA: Build and Test"
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
-    paths:
-      - score/os/ebclfsa_aarch64/**
-      - score/tests/**
-      - MODULE.bazel
-      - .github/workflows/ebclfsa.yml
-  workflow_dispatch:
-# Building the image takes long, do not keep outdated runs of a PR.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 permissions:
   contents: read
 jobs:

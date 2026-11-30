@@ -105,16 +105,16 @@ tests are tagged `manual`, so
 $ bazel test --config=qemu-integration //score/tests:ebclfsa_aarch64_qemu_tests
 ```
 
-The [EBcLfSA workflow](../../../.github/workflows/ebclfsa.yml)
-builds the image and runs these tests when files of this package, the shared
-network or QEMU configuration, or the tests change. It can also be started manually.
+The [CI workflow](../../../.github/workflows/pr.yml) calls the
+[EBcLfSA workflow](../../../.github/workflows/ebclfsa.yml) when files in this
+package, `score/tests`, `MODULE.bazel`, or the EBcLfSA workflow change. Run the
+CI workflow manually to build the image and run these tests.
 
 ## Release images and SDKs
 
 The [release workflow](../../../.github/workflows/release.yml) runs when a GitHub
-release is published, including prereleases. It checks out the release tag and
-builds `score-image` and its matching SDK for QEMU aarch64 (`ebcl-qemuarm64`)
-and Raspberry Pi 4B (`rpi4b`).
+release is published, including prereleases. It calls the
+[EBcLfSA release workflow](../../../.github/workflows/ebclfsa_release.yml).
 
 The same builds can be run locally:
 

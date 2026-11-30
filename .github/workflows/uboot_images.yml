@@ -12,17 +12,7 @@
 # *******************************************************************************
 name: "U-Boot Images: Build and Verify"
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
-    paths:
-      - score/boot/**
-      - score/common/boot_disk/**
-      - score/platforms/**
-      - MODULE.bazel
-      - .github/workflows/uboot_images.yml
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 permissions:
   contents: read
 jobs:

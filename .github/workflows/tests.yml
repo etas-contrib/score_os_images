@@ -12,10 +12,7 @@
 # *******************************************************************************
 name: Tests
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
-  merge_group:
-    types: [checks_requested]
+  workflow_call:
 jobs:
   common:
     uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@200f97be787848974e55d1f4ef5615efbaa97ff8 # bazel/v0.0.0

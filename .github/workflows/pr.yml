@@ -16,8 +16,70 @@ on:
     types: [opened, reopened, synchronize]
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    outputs:
+      ebclfsa: ${{ steps.filter.outputs.ebclfsa }}
+      uboot: ${{ steps.filter.outputs.uboot }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            ebclfsa:
+              - 'score/os/ebclfsa_aarch64/**'
+              - 'score/tests/**'
+              - 'MODULE.bazel'
+              - '.github/workflows/ebclfsa.yml'
+            uboot:
+              - 'score/boot/**'
+              - 'score/common/boot_disk/**'
+              - 'score/platforms/**'
+              - 'MODULE.bazel'
+              - '.github/workflows/uboot_images.yml'
   common:
     uses: eclipse-score/cicd-workflows/.github/workflows/on-pr.yml@8d80e8df150cae21d53cbc8031d0f970648f7a67 # on-pr/v0.0.1
     permissions:
       contents: read
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+  qemu-integration:
+    uses: ./.github/workflows/qemu_tests.yml
+    permissions:
+      contents: read
+  ebclfsa:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.ebclfsa == 'true') }}
+    uses: ./.github/workflows/ebclfsa.yml
+    permissions:
+      contents: read
+    concurrency:
+      group: ebclfsa-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+  uboot:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.uboot == 'true') }}
+    uses: ./.github/workflows/uboot_images.yml
+    permissions:
+      contents: read
+    concurrency:
+      group: uboot-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+  can-merge:
+    name: ci/can-merge
+    if: ${{ always() }}
+    needs: [changes, common, tests, qemu-integration, ebclfsa, uboot]
+    permissions: {}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail if any check failed or was cancelled
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
