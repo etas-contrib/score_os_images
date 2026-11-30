@@ -51,6 +51,8 @@ jobs:
     uses: ./.github/workflows/tests.yml
     permissions:
       contents: read
+      # Passed on to bazel.yml, which may prune replaced cache generations once it supports this.
+      actions: write
   qemu-integration:
     uses: ./.github/workflows/qemu_tests.yml
     permissions:
