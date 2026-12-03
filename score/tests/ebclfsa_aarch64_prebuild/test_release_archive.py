@@ -104,6 +104,51 @@ class ReleaseArchiveTest(unittest.TestCase):
             ["qemu_config.template.json", "vanilla-vmlinux", "vanilla.wic"],
         )
 
+    def test_extracts_archive_without_qemu_template(self):
+        result, output = self._run_helper(
+            [
+                ("score-release.wic", "wic bytes"),
+                ("score-release-vmlinux", "kernel bytes"),
+                ("score-release-ssh-target-key", "key bytes"),
+            ]
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            sorted(path.name for path in output.iterdir()),
+            ["ssh_target_key", "vanilla-vmlinux", "vanilla.wic"],
+        )
+        self.assertEqual((output / "vanilla.wic").read_bytes(), b"wic bytes")
+        self.assertEqual((output / "vanilla-vmlinux").read_bytes(), b"kernel bytes")
+        self.assertEqual((output / "ssh_target_key").read_bytes(), b"key bytes")
+
+    def test_extracts_without_template_or_key_in_override_mode(self):
+        result, output = self._run_helper(
+            [
+                ("score-release.wic", "wic bytes"),
+                ("score-release-vmlinux", "kernel bytes"),
+            ],
+            "--without-key",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            sorted(path.name for path in output.iterdir()),
+            ["vanilla-vmlinux", "vanilla.wic"],
+        )
+        self.assertEqual((output / "vanilla.wic").read_bytes(), b"wic bytes")
+        self.assertEqual((output / "vanilla-vmlinux").read_bytes(), b"kernel bytes")
+
+    def test_bazel_extracts_archive_without_qemu_template(self):
+        image, kernel, key = map(Path, sys.argv[2:5])
+        self.assertEqual(image.read_bytes(), b"wic bytes")
+        self.assertEqual(kernel.read_bytes(), b"kernel bytes")
+        self.assertEqual(key.read_bytes(), b"key bytes")
+
+    def test_bazel_extracts_qemu_template_when_requested(self):
+        template = Path(sys.argv[5])
+        self.assertEqual(template.read_bytes(), b'{"networks": []}')
+
     def test_rejects_missing_ambiguous_mismatched_and_unsafe_members(self):
         cases = [
             (
@@ -163,15 +208,6 @@ class ReleaseArchiveTest(unittest.TestCase):
                     ("qemu_config.template.json", '{"networks": []}'),
                 ],
                 "mismatched",
-            ),
-            (
-                "missing qemu config template",
-                [
-                    ("score-release.wic", "wic"),
-                    ("score-release-vmlinux", "kernel"),
-                    ("score-release-ssh-target-key", "key"),
-                ],
-                "missing qemu_config.template.json",
             ),
             (
                 "unsafe member path",

@@ -15,13 +15,73 @@ load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@rules_python//python:defs.bzl", "py_test")
 load("@score_itf//:defs.bzl", "py_itf_test")
 load("@score_os_images//score/common/img_edit:defs.bzl", "img_edit")
-load("@score_os_images//score/os/ebclfsa_aarch64_prebuild:defs.bzl", "ebclfsa_aarch64_prebuild")
+load("@score_os_images//score/os/ebclfsa_aarch64_prebuild:defs.bzl", "ebclfsa_aarch64_prebuild", "img_ebclfsa_extract")
+
+genrule(
+    name = "rpi_release_files",
+    outs = [
+        "rpi_fixture/score-rpi4.wic",
+        "rpi_fixture/score-rpi4-vmlinux",
+        "rpi_fixture/score-rpi4-ssh-target-key",
+    ],
+    cmd = """
+        printf 'wic bytes' > $(location rpi_fixture/score-rpi4.wic)
+        printf 'kernel bytes' > $(location rpi_fixture/score-rpi4-vmlinux)
+        printf 'key bytes' > $(location rpi_fixture/score-rpi4-ssh-target-key)
+    """,
+)
+
+pkg_tar(
+    name = "rpi_release_archive",
+    srcs = [":rpi_release_files"],
+    extension = "tar.gz",
+    strip_prefix = "rpi_fixture",
+)
+
+genrule(
+    name = "qemu_template_file",
+    outs = ["rpi_fixture/qemu_config.template.json"],
+    cmd = "printf '{\"networks\": []}' > $@",
+)
+
+pkg_tar(
+    name = "qemu_release_archive",
+    srcs = [
+        ":qemu_template_file",
+        ":rpi_release_files",
+    ],
+    extension = "tar.gz",
+    strip_prefix = "rpi_fixture",
+)
+
+img_ebclfsa_extract(
+    name = "rpi_release",
+    archive = ":rpi_release_archive",
+)
+
+img_ebclfsa_extract(
+    name = "qemu_release",
+    archive = ":qemu_release_archive",
+)
 
 py_test(
     name = "release_archive_test",
     srcs = ["test_release_archive.py"],
-    args = ["$(location //score/os/ebclfsa_aarch64_prebuild:extract.py)"],
-    data = ["//score/os/ebclfsa_aarch64_prebuild:extract.py"],
+    args = [
+        "$(location //score/os/ebclfsa_aarch64_prebuild:extract.py)",
+        "$(location :rpi_release.wic)",
+        "$(location :rpi_release-vmlinux)",
+        "$(location :rpi_release-ssh-key)",
+        "$(location :qemu_release-qemu-config-template)",
+    ],
+    data = [
+        ":qemu_release-qemu-config-template",
+        ":rpi_release",
+        ":rpi_release.wic",
+        ":rpi_release-ssh-key",
+        ":rpi_release-vmlinux",
+        "//score/os/ebclfsa_aarch64_prebuild:extract.py",
+    ],
     main = "test_release_archive.py",
 )
 

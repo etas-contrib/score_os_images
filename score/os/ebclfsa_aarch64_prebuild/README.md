@@ -13,11 +13,10 @@
 
 # EBcLfSA aarch64 prebuild
 
-`img_ebclfsa_extract()` extracts a WIC image, kernel, QEMU configuration template,
-and optional SSH key from an EBcLfSA release archive (`.tar.gz`). The archive must
-contain exactly one `.wic` file and its matching `-vmlinux` kernel, as well as
-`qemu_config.template.json`. A matching `-ssh-target-key` is required unless
-`without_key = True`.
+`img_ebclfsa_extract()` extracts a WIC image, kernel, optional QEMU configuration
+template, and optional SSH key from an EBcLfSA release archive (`.tar.gz`). The
+archive must contain exactly one `.wic` file and its matching `-vmlinux` kernel.
+A matching `-ssh-target-key` is required unless `without_key = True`.
 
 ```starlark
 load("@score_os_images//score/os/ebclfsa_aarch64_prebuild:defs.bzl", "img_ebclfsa_extract")
@@ -32,6 +31,10 @@ The macro creates `release.wic`, `release-vmlinux`, `release-qemu-config-templat
 and `release-ssh-key`. With `without_key = True`, the SSH-key output is omitted. The
 `prefix` argument can be used to choose a different prefix for these output targets,
 and `tags` are applied to all generated targets.
+
+The default extraction target contains the WIC, kernel, and SSH key (unless
+omitted). Request `release-qemu-config-template` explicitly to extract the QEMU
+template; that target requires `qemu_config.template.json` in the archive.
 
 ## Prebuild image targets
 
