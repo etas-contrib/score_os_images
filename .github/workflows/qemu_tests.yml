@@ -12,30 +12,21 @@
 # *******************************************************************************
 on:
   workflow_call:
-permissions:
-  contents: read
 jobs:
   qemu-integration:
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      - name: Setup Bazel
-        uses: eclipse-score/cicd-actions/setup-bazel-cache@d8f1ca7808fe21b755ef3277d3581a1d57dec15f # setup-bazel-cache/v0.2.0
-        with:
-          disk-cache-key: ${{ github.job }}
-      - name: Install qemu
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-arm qemu-system-x86 cloud-image-utils ovmf
-      - name: Enable KVM group perms
-        run: |
-          sudo chmod 666 /dev/kvm
-      - name: Allow unprivileged user namespaces
-        run: |
-          sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Run Linux QEMU integration tests
-        run: |
-          bazel test //score/tests/... --config=qemu-integration \
-            --//score/common/qemu:uefi_code=/usr/share/OVMF/OVMF_CODE_4M.fd \
-            --//score/common/qemu:uefi_vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+    permissions:
+      contents: read
+      # Allows bazel.yml to prune replaced cache generations once it supports this.
+      actions: write
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      test-targets: //score/tests/...
+      bazel-configs: qemu-integration
+      test-args: |
+        --//score/common/qemu:uefi_code=/usr/share/OVMF/OVMF_CODE_4M.fd
+        --//score/common/qemu:uefi_vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+      setup-qemu: true
+      apt-packages: cloud-image-utils ovmf
+      # The EBcLfSA image build runs bitbake, which creates user namespaces outside Bazel's sandbox.
+      allow-unprivileged-userns: true
+      cache-key: qemu-integration

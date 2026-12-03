@@ -13,34 +13,18 @@
 name: "EBcLfSA: Build and Test"
 on:
   workflow_call:
-permissions:
-  contents: read
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    steps:
-      - name: Clean disk space
-        uses: eclipse-score/more-disk-space@v1
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      - name: Setup Bazel
-        uses: eclipse-score/cicd-actions/setup-bazel-cache@d8f1ca7808fe21b755ef3277d3581a1d57dec15f # setup-bazel-cache/v0.2.0
-        with:
-          disk-cache-key: ${{ github.job }}
-      - name: Install qemu
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-arm
-      - name: Enable KVM group perms
-        run: |
-          sudo chmod 666 /dev/kvm
-      - name: Allow unprivileged user namespaces
-        run: |
-          sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Build EBcLfSA image from scratch
-        run: |
-          bazel build //score/os/ebclfsa_aarch64:image //score/os/ebclfsa_aarch64:kernel
-      - name: Run QEMU integration tests
-        run: |
-          bazel test --config=qemu-integration //score/tests:ebclfsa_aarch64_qemu_tests
+    permissions:
+      contents: read
+      # Allows bazel.yml to prune replaced cache generations once it supports this.
+      actions: write
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      # The tests build the image and kernel they boot.
+      test-targets: //score/tests:ebclfsa_aarch64_qemu_tests
+      bazel-configs: qemu-integration
+      setup-qemu: true
+      # The image build runs bitbake, which creates user namespaces outside Bazel's sandbox.
+      allow-unprivileged-userns: true
+      cache-key: ebclfsa

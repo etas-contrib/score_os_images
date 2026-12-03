@@ -57,12 +57,16 @@ jobs:
     uses: ./.github/workflows/qemu_tests.yml
     permissions:
       contents: read
+      # Passed on to bazel.yml, which may prune replaced cache generations once it supports this.
+      actions: write
   ebclfsa:
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.ebclfsa == 'true') }}
     uses: ./.github/workflows/ebclfsa.yml
     permissions:
       contents: read
+      # Passed on to bazel.yml, which may prune replaced cache generations once it supports this.
+      actions: write
     concurrency:
       group: ebclfsa-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
