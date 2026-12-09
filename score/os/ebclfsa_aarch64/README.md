@@ -67,25 +67,41 @@ prefers a DHCP-provided default gateway when available. The file is packaged as
 `ebclfsa-fastdev-network` package. It therefore matches the addresses in
 [`qemu_config.template.json`](qemu_config.template.json).
 
-## Selecting packages
+## Reusing the image macro
 
-Edit `IMAGE_PACKAGES` in [BUILD](BUILD) to select the Debian packages installed in
-the image. The [build script](build_image.sh) accepts zero or more Debian package
-paths after its three fixed arguments:
+The public `ebclfsa_aarch64()` macro defines `:image`, `:kernel`, and
+`:ssh_target_key` from a KAS configuration and the Debian packages to install:
 
-```console
-$ bash score/os/ebclfsa_aarch64/build_image.sh \
-    /path/to/toolkit score/os/ebclfsa_aarch64/kas.yml \
-    /existing/output/directory \
-    /path/to/first.deb "/path/to/another package.deb"
+```starlark
+load(
+    "@score_os_images//score/os/ebclfsa_aarch64:defs.bzl",
+    "ebclfsa_aarch64",
+    "ebclfsa_aarch64_release",
+)
+
+ebclfsa_aarch64(
+    kas_yml = "//my_image:kas.yml",
+    meta_score = ["//my_layer:meta_score_files"],
+    packages = [":my_debian_package"],
+)
+
+ebclfsa_aarch64_release(
+    kas_yml = "//my_image:kas.yml",
+    meta_score = ["//my_layer:meta_score_files"],
+    packages = [":my_debian_package"],
+    release_machines = ["ebcl-qemuarm64", "rpi4b"],
+    qemu_config_template = "//my_image:qemu_config.template.json",
+)
 ```
 
-Each package is copied into its own generated `dpkg-prebuilt` recipe in a
-temporary workspace, and a generated KAS fragment adds all package names, read
-from the Debian control metadata, to `IMAGE_INSTALL`. Duplicate package names are
-rejected. Packages must be compatible with the arm64 image, and their
-dependencies must be available from the configured repositories or supplied in
-the same list.
+`ebclfsa_aarch64_release()` is separate from the core image macro. Its
+`release_machines` parameter is optional and defaults to no release targets;
+`qemu_config_template` is optional except when requesting the
+`ebcl-qemuarm64` release, where it is required and included in the archive.
+
+`kas_yml` and the `meta_score` file labels can come from other packages.
+Each file in `meta_score` must be below a directory named `meta-score`; the
+macro preserves its path within that directory when staging the layer.
 
 The `score-itf-ssh-host-keys` package supplies RSA, ECDSA and Ed25519 host
 key pairs at build time, replacing the toolkit's empty private-key placeholders.

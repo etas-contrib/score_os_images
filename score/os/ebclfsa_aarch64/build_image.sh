@@ -16,25 +16,42 @@ set -euo pipefail
 
 machine=ebcl-qemuarm64
 release=false
-if [[ ${1:-} == --release ]]; then
-    if [[ $# -lt 5 ]]; then
-        echo "Usage: $0 --release MACHINE TOOLKIT_SOURCE_DIR KAS_CONFIG OUTPUT_DIR [PACKAGE_DEB ...]" >&2
-        exit 1
-    fi
-    machine=$2
-    case "$machine" in
-        ebcl-qemuarm64|rpi4b) ;;
+qemu_config_template=""
+while [[ ${1:-} == --* ]]; do
+    case "$1" in
+        --qemu-config-template)
+            if [[ $# -lt 2 || -n "$qemu_config_template" ]]; then
+                echo "Usage: $0 [--qemu-config-template FILE] [--release MACHINE] TOOLKIT_SOURCE_DIR KAS_CONFIG OUTPUT_DIR META_SCORE_DIR [PACKAGE_DEB ...]" >&2
+                exit 1
+            fi
+            qemu_config_template=$2
+            shift 2
+            ;;
+        --release)
+            if [[ "$release" == true || $# -lt 2 ]]; then
+                echo "Usage: $0 [--qemu-config-template FILE] [--release MACHINE] TOOLKIT_SOURCE_DIR KAS_CONFIG OUTPUT_DIR META_SCORE_DIR [PACKAGE_DEB ...]" >&2
+                exit 1
+            fi
+            machine=$2
+            case "$machine" in
+                ebcl-qemuarm64|rpi4b) ;;
+                *)
+                    echo "Error: unsupported release machine: $machine" >&2
+                    exit 1
+                    ;;
+            esac
+            release=true
+            shift 2
+            ;;
         *)
-            echo "Error: unsupported release machine: $machine" >&2
+            echo "Error: unknown option: $1" >&2
             exit 1
             ;;
     esac
-    release=true
-    shift 2
-fi
+done
 
-if [[ $# -lt 3 ]]; then
-    echo "Usage: $0 TOOLKIT_SOURCE_DIR KAS_CONFIG OUTPUT_DIR [PACKAGE_DEB ...]" >&2
+if [[ $# -lt 4 ]]; then
+    echo "Usage: $0 [--qemu-config-template FILE] [--release MACHINE] TOOLKIT_SOURCE_DIR KAS_CONFIG OUTPUT_DIR META_SCORE_DIR [PACKAGE_DEB ...]" >&2
     exit 1
 fi
 
@@ -49,18 +66,33 @@ docker info >/dev/null
 toolkit=$(realpath "$1")
 config=$(realpath "$2")
 output=$(realpath "$3")
-shift 3
-sources=$(dirname "$config")
-if [[ "$release" == true && "$machine" == ebcl-qemuarm64 && ! -f "$sources/qemu_config.template.json" ]]; then
-    echo "Error: QEMU configuration template is missing: $sources/qemu_config.template.json" >&2
+meta_score_dir=$(realpath "$4")
+if [[ -n "$qemu_config_template" ]]; then
+    if [[ ! -f "$qemu_config_template" ]]; then
+        echo "Error: QEMU configuration template is missing: $qemu_config_template" >&2
+        exit 1
+    fi
+    qemu_config_template=$(realpath "$qemu_config_template")
+fi
+if [[ "$release" == true && "$machine" == ebcl-qemuarm64 && -z "$qemu_config_template" ]]; then
+    echo "Error: QEMU configuration template is required for the ebcl-qemuarm64 release" >&2
     exit 1
 fi
+if [[ ! -d "$meta_score_dir" ]]; then
+    echo "Error: meta-score directory is missing: $meta_score_dir" >&2
+    exit 1
+fi
+shift 4
 # Keep the workspace on the same filesystem visible to the Docker daemon.
 work=$(mktemp -d "$output/kas-work.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
 cp -R "$toolkit/kas" "$toolkit/layers" "$toolkit/.devcontainer" "$work/"
-cp -R "$sources/meta-score" "$work/meta-score"
+cp -R "$meta_score_dir" "$work/meta-score"
+chmod -R u+rwX "$work/meta-score"
+if [[ "$release" == true && "$machine" == ebcl-qemuarm64 ]]; then
+    cp "$qemu_config_template" "$work/qemu_config.template.json"
+fi
 cp "$config" "$work/kas/score.yml"
 package_names=()
 for deb in "$@"; do
@@ -177,7 +209,7 @@ if [[ "$release" == true ]]; then
     # The disk image contains development SSH server host keys.
     archive_members=("$image.wic" "$image-vmlinux" "$image.spdx.json" "$image-ssh-target-key")
     if [[ "$machine" == ebcl-qemuarm64 ]]; then
-        archive_members+=(-C "$sources" qemu_config.template.json)
+        archive_members+=(-C "$work" qemu_config.template.json)
     fi
     tar --sparse -czf "$output/$image.tar.gz" -C "$deploy" \
         "${archive_members[@]}"

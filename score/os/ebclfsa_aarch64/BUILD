@@ -15,6 +15,7 @@ load("@rules_pkg//pkg:deb.bzl", "pkg_deb")
 load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//score/common/qemu:qemu_config.bzl", "qemu_config")
+load(":defs.bzl", "ebclfsa_aarch64", "ebclfsa_aarch64_release")
 
 # Debian packages installed in addition to the score-image recipe's packages.
 IMAGE_PACKAGES = [
@@ -29,9 +30,12 @@ SSH_HOST_KEY_ALGORITHMS = [
     "ed25519",
 ]
 
+META_SCORE_FILES = glob(["meta-score/**"])
+
 exports_files(
     [
         "build_image.sh",
+        "defs.bzl",
         "kas.yml",
         "meta-score/conf/layer.conf",
         "meta-score/recipes-images/score-image/score-image_1.0.bb",
@@ -165,50 +169,21 @@ pkg_deb(
     visibility = ["//visibility:public"],
 )
 
-# Builds the image with KAS/Isar in a privileged container. This takes a long
-# time, so the target is only built when explicitly requested.
-genrule(
-    name = "build-image",
-    srcs = [
-        "kas.yml",
-        "@eb_corbos_toolkit//:BUILD.bazel",
-        "@eb_corbos_toolkit//:sources",
-    ] + IMAGE_PACKAGES + glob(["meta-score/**"]),
-    outs = [
-        "score-image-trixie-ebclfsa-ebcl-qemuarm64-vmlinux",
-        "score-image-trixie-ebclfsa-ebcl-qemuarm64.wic",
-        "score-image-trixie-ebclfsa-ebcl-qemuarm64-ssh-target-key",
+ebclfsa_aarch64(
+    kas_yml = "kas.yml",
+    meta_score = META_SCORE_FILES,
+    packages = IMAGE_PACKAGES,
+)
+
+ebclfsa_aarch64_release(
+    kas_yml = "kas.yml",
+    meta_score = META_SCORE_FILES,
+    packages = IMAGE_PACKAGES,
+    qemu_config_template = "qemu_config.template.json",
+    release_machines = [
+        "ebcl-qemuarm64",
+        "rpi4b",
     ],
-    cmd = "bash $(location build_image.sh) " +
-          "$$(dirname $(location @eb_corbos_toolkit//:BUILD.bazel)) " +
-          "$(location kas.yml) " +
-          "$(RULEDIR) " +
-          " ".join(["\"$(location %s)\"" % package for package in IMAGE_PACKAGES]),
-    local = True,
-    tags = ["manual"],
-    tools = ["build_image.sh"],
-    visibility = ["//visibility:private"],
-)
-
-filegroup(
-    name = "image",
-    srcs = [":score-image-trixie-ebclfsa-ebcl-qemuarm64.wic"],
-    tags = ["manual"],
-    visibility = ["//visibility:public"],
-)
-
-filegroup(
-    name = "kernel",
-    srcs = [":score-image-trixie-ebclfsa-ebcl-qemuarm64-vmlinux"],
-    tags = ["manual"],
-    visibility = ["//visibility:public"],
-)
-
-filegroup(
-    name = "ssh_target_key",
-    srcs = [":score-image-trixie-ebclfsa-ebcl-qemuarm64-ssh-target-key"],
-    tags = ["manual"],
-    visibility = ["//visibility:public"],
 )
 
 genrule(
@@ -238,38 +213,6 @@ qemu_config(
     template = "qemu_config.template.json",
     visibility = ["//visibility:public"],
 )
-
-[
-    genrule(
-        name = "release-" + machine,
-        srcs = [
-            "kas.yml",
-            "qemu_config.template.json",
-            "@eb_corbos_toolkit//:BUILD.bazel",
-            "@eb_corbos_toolkit//:sources",
-        ] + IMAGE_PACKAGES + glob(["meta-score/**"]),
-        outs = [
-            "release/%s/score-image-trixie-ebclfsa-%s.tar.gz" % (machine, machine),
-            "release/%s/score-image-sdk-trixie-ebclfsa-%s.tar.gz" % (machine, machine),
-            "release/%s/score-image-sdk-trixie-ebclfsa-%s.spdx.json" % (machine, machine),
-            "release/%s/score-image-trixie-ebclfsa-%s.sha256" % (machine, machine),
-        ],
-        cmd = "mkdir -p $(RULEDIR)/release/" + machine + " && " +
-              "bash $(location build_image.sh) --release " + machine + " " +
-              "$$(dirname $(location @eb_corbos_toolkit//:BUILD.bazel)) " +
-              "$(location kas.yml) " +
-              "$(RULEDIR)/release/" + machine + " " +
-              " ".join(["\"$(location %s)\"" % package for package in IMAGE_PACKAGES]),
-        local = True,
-        tags = ["manual"],
-        tools = ["build_image.sh"],
-        visibility = ["//visibility:public"],
-    )
-    for machine in [
-        "ebcl-qemuarm64",
-        "rpi4b",
-    ]
-]
 
 sh_test(
     name = "build_image_test",
