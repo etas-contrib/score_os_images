@@ -1,0 +1,15 @@
+Source: lisa-libc
+Section: devel
+Priority: optional
+Maintainer: Eclipse S-CORE contributors <score-dev@eclipse.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ clang-20:native
+Rules-Requires-Root: no
+Standards-Version: 4.6.2
+
+Package: lisa-libc-shared
+Architecture: arm64
+Depends: lisa-libc-dev, ${misc:Depends}
+Description: Shared musl C library for ARM64 Linux with lisa-libc
+ Shared libraries and dynamic loader built from lisa-libc.

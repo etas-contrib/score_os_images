@@ -66,6 +66,7 @@ IMAGE_INSTALL:append = " \
 IMAGE_INSTALL:append = " \
     ebclfsa-hi-cflinit \
     ebclfsa-hi-demo \
+    linux-libcxx \
 "
 
 # BSP-specific packages
@@ -83,6 +84,9 @@ IMAGE_INSTALL:append = " \
 SDK_INSTALL:append = " \
     ${EBCLFSA_FASTDEV_FEATURE_SDK_CONTENT} \
 "
+
+SDKDEPENDS:append = " linux-libcxx"
+ROOTFS_PACKAGES:append:class-sdk = " linux-libcxx:arm64"
 
 UNWANTED_PKGS = " \
     linux-firmware \

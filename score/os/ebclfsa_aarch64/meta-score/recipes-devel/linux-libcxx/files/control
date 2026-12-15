@@ -1,0 +1,27 @@
+Source: lisa-libcxx
+Section: devel
+Priority: optional
+Maintainer: Eclipse S-CORE contributors <score-dev@eclipse.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ clang-20:native,
+ cmake,
+ libclang-20-dev:native,
+ lisa-libc-dev,
+ linux-libc-dev-arm64-cross,
+ llvm-20-dev:native,
+ llvm-20:native,
+Rules-Requires-Root: no
+Standards-Version: 4.6.2
+
+Package: linux-libcxx
+Architecture: arm64
+Depends: lisa-libc-dev, lisa-libc-shared, ${misc:Depends}
+Description: LLVM C++ runtime for ARM64 Linux with lisa-libc
+ Linux libc++, libc++abi and libunwind, installed independently of lisa-libcxx.
+
+Package: linux-libcxx-test
+Architecture: arm64
+Depends: linux-libcxx, ${misc:Depends}
+Description: Test applications for linux-libcxx
+ Static and shared-linked tests of the C and C++ runtimes.

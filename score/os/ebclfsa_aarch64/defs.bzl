@@ -81,7 +81,13 @@ _meta_score_tree = rule(
     doc = "Stages meta-score files into a directory tree.",
 )
 
-def ebclfsa_aarch64(kas_yml, meta_score, packages = [], visibility = None, tags = []):
+def ebclfsa_aarch64(
+        kas_yml,
+        meta_score,
+        packages = [],
+        visibility = None,
+        tags = [],
+        test_packages = []):
     """Defines the EBcLfSA AArch64 image targets.
 
     The KAS configuration and meta-score files can come from any Bazel package.
@@ -92,6 +98,7 @@ def ebclfsa_aarch64(kas_yml, meta_score, packages = [], visibility = None, tags 
         kas_yml: Label of the KAS configuration to use for the image build.
         meta_score: Labels of files or filegroups containing the meta-score layer.
         packages: Labels of Debian packages to install in the image.
+        test_packages: Yocto packages to install in the image for testing.
         visibility: Visibility applied to the public image targets.
         tags: Additional tags applied to the generated targets.
     """
@@ -116,6 +123,8 @@ def ebclfsa_aarch64(kas_yml, meta_score, packages = [], visibility = None, tags 
             _SSH_TARGET_KEY_ARTIFACT,
         ],
         cmd = "bash $(location %s) " % _BUILD_SCRIPT +
+              " ".join(["--test-package \"%s\"" % package for package in test_packages]) +
+              (" " if test_packages else "") +
               "$$(dirname $(location %s)) " % _TOOLKIT_BUILD +
               "$(location %s) " % kas_yml +
               "$(RULEDIR) " +

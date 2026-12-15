@@ -1,0 +1,82 @@
+#!/usr/bin/make -f
+
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+export CC := clang-20
+export CXX := clang++-20
+LIBC := /opt/lisa-libc
+LIBC_FLAGS := --target=aarch64-linux-gnu -nostdinc \
+	-isystem $(LIBC)/include \
+	-isystem /usr/lib/llvm-20/lib/clang/20/include \
+	-idirafter /usr/aarch64-linux-gnu/include \
+	-B$(LIBC)/lib/aarch64-linux-gnu/ -L$(LIBC)/lib/aarch64-linux-gnu
+
+%:
+	dh $@ --buildsystem=cmake --sourcedirectory=runtimes
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_SYSTEM_NAME=Linux \
+		-DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+		-DCMAKE_C_FLAGS="$(LIBC_FLAGS)" \
+		-DCMAKE_CXX_FLAGS="$(LIBC_FLAGS) -nostdlib++" \
+		-DCMAKE_ASM_FLAGS="$(LIBC_FLAGS)" \
+		-DCMAKE_INSTALL_PREFIX=/opt/linux-libcxx \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_SHARED_LINKER_FLAGS="-Wl,--as-needed" \
+		-DLLVM_ENABLE_RUNTIMES="libunwind;libcxxabi;libcxx" \
+		-DLIBCXX_HAS_MUSL_LIBC=ON \
+		-DLIBCXX_ENABLE_THREADS=ON \
+		-DLIBCXX_ENABLE_EXCEPTIONS=ON \
+		-DLIBCXX_ENABLE_RTTI=ON \
+		-DLIBCXXABI_ENABLE_THREADS=ON \
+		-DLIBCXXABI_ENABLE_EXCEPTIONS=ON \
+		-DLIBCXXABI_USE_LLVM_UNWINDER=ON \
+		-DLIBUNWIND_ENABLE_THREADS=ON \
+		-DLIBCXX_ENABLE_SHARED=ON \
+		-DLIBCXXABI_ENABLE_SHARED=ON \
+		-DLIBUNWIND_ENABLE_SHARED=ON \
+		-DLIBCXX_INCLUDE_TESTS=OFF \
+		-DLIBCXXABI_INCLUDE_TESTS=OFF \
+		-DLIBUNWIND_INCLUDE_TESTS=OFF
+
+override_dh_auto_test:
+
+override_dh_shlibdeps:
+	dh_shlibdeps -- \
+		-l$(CURDIR)/debian/linux-libcxx/opt/linux-libcxx/lib \
+		-l/opt/lisa-libc/lib/aarch64-linux-gnu
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/linux-libcxx
+	mkdir -p debian/linux-libcxx-test/usr/bin
+	$(CC) $(LIBC_FLAGS) linux-libcxx-musl-shared-test.c \
+		-Wl,--dynamic-linker=/opt/lisa-libc/lib/aarch64-linux-gnu/ld-musl-aarch64.so.1 \
+		-Wl,--disable-new-dtags \
+		-Wl,-rpath,/opt/lisa-libc/lib/aarch64-linux-gnu \
+		-o debian/linux-libcxx-test/usr/bin/linux-libcxx-musl-shared-test
+	$(CXX) -isystem debian/linux-libcxx/opt/linux-libcxx/include/c++/v1 \
+		$(LIBC_FLAGS) -nostdinc++ -nostdlib++ \
+		linux-libcxx-test.cpp -static -pthread \
+		-Ldebian/linux-libcxx/opt/linux-libcxx/lib \
+		-lc++ -lc++abi -lunwind -o debian/linux-libcxx-test/usr/bin/linux-libcxx-test
+	$(CXX) -isystem debian/linux-libcxx/opt/linux-libcxx/include/c++/v1 \
+		$(LIBC_FLAGS) -nostdinc++ -nostdlib++ \
+		linux-libcxx-shared-test.cpp \
+		-Wl,--dynamic-linker=/opt/lisa-libc/lib/aarch64-linux-gnu/ld-musl-aarch64.so.1 \
+		-Wl,--disable-new-dtags \
+		-Wl,-rpath,/opt/linux-libcxx/lib:/opt/lisa-libc/lib/aarch64-linux-gnu \
+		-Ldebian/linux-libcxx/opt/linux-libcxx/lib \
+		-Wl,--as-needed \
+		-lc++ -lc++abi -lunwind -o debian/linux-libcxx-test/usr/bin/linux-libcxx-test-shared

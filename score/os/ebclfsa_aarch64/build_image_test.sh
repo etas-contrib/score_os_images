@@ -51,6 +51,14 @@ docker() {
     grep -Fx '  - "score-image"' "$work/kas/score-target.yml"
     grep -Fx "COMPATIBLE_MACHINE = \"$test_machine\"" \
         "$work/meta-score/recipes-score/score-test/score-test_1.0.bb"
+    if [[ $test_release == true ]]; then
+        if grep -Fq 'linux-libcxx-test' "$work/kas/score-packages.yml"; then
+            echo "Error: release build unexpectedly includes test packages" >&2
+            return 1
+        fi
+    else
+        grep -F 'linux-libcxx-test' "$work/kas/score-packages.yml"
+    fi
     if [[ -n ${expected_meta_score_file:-} ]]; then
         cmp "$expected_meta_score_file" "$work/meta-score/conf/external-layer.conf"
     fi
@@ -84,7 +92,7 @@ export -f docker
 
 export test_machine=ebcl-qemuarm64 test_release=false
 mkdir "$fixture/legacy"
-bash "$script" "$fixture/toolkit" "$fixture/source/kas.yml" \
+bash "$script" --test-package linux-libcxx-test "$fixture/toolkit" "$fixture/source/kas.yml" \
     "$fixture/legacy" "$fixture/source/meta-score" "$fixture/score-test.deb"
 [[ $(find "$fixture/legacy" -type f | wc -l) == 3 ]]
 [[ -f "$fixture/legacy/score-image-trixie-ebclfsa-ebcl-qemuarm64.wic" ]]
@@ -95,6 +103,7 @@ mkdir -p "$fixture/external/meta-score/conf" "$fixture/external-output"
 printf 'external meta-score layer fixture\n' > "$fixture/external/meta-score/conf/external-layer.conf"
 export expected_meta_score_file="$fixture/external/meta-score/conf/external-layer.conf"
 bash "$script" \
+    --test-package linux-libcxx-test \
     "$fixture/toolkit" "$fixture/source/kas.yml" \
     "$fixture/external-output" "$fixture/external/meta-score" \
     "$fixture/score-test.deb"

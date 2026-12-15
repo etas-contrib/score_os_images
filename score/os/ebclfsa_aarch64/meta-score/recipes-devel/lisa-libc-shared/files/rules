@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+
+PREFIX = /opt/lisa-libc
+LLVM_VERSION = 20
+export CC = clang-$(LLVM_VERSION)
+CFLAGS += --target=$(DEB_HOST_GNU_TYPE)
+CFLAGS += -gdwarf-4
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- --enable-shared --enable-debug \
+		--prefix=$(PREFIX) \
+		--syslibdir=$(PREFIX)/lib/$(DEB_HOST_GNU_TYPE) \
+		--enable-wrapper=gcc
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/lisa-libc-shared
+	rm -rf debian/lisa-libc-shared$(PREFIX)/bin \
+		debian/lisa-libc-shared$(PREFIX)/include
+	rm -f debian/lisa-libc-shared$(PREFIX)/lib/$(DEB_HOST_GNU_TYPE)/*.a \
+		debian/lisa-libc-shared$(PREFIX)/lib/$(DEB_HOST_GNU_TYPE)/*.o \
+		debian/lisa-libc-shared$(PREFIX)/lib/$(DEB_HOST_GNU_TYPE)/musl-gcc.specs
+
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0755 debian/lisa-libc-shared$(PREFIX)/lib/$(DEB_HOST_GNU_TYPE)/libc.so

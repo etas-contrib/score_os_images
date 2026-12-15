@@ -173,6 +173,7 @@ ebclfsa_aarch64(
     kas_yml = "kas.yml",
     meta_score = META_SCORE_FILES,
     packages = IMAGE_PACKAGES,
+    test_packages = ["linux-libcxx-test"],
 )
 
 ebclfsa_aarch64_release(

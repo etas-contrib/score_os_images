@@ -144,6 +144,7 @@ py_itf_test(
     name = "ebclfsa_qemu_test",
     srcs = [
         "test_ebclfsa_ssh_host_keys.py",
+        "test_linux_libcxx.py",
         "test_multicast.py",
         "test_no_disk.py",
         "test_ping.py",
