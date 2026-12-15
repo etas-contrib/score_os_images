@@ -11,12 +11,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-import os
 import json
 import time
-
-import paramiko
-import pytest
 
 
 def _get_boot_id(target):

@@ -4,10 +4,10 @@
         "vars": "@UEFI_VARS@"
     },
     "networks": [
-        { 
+        {
             "name": "lo",
             "ip_address": "127.0.0.1",
-            "gateway": "127.0.0.1" 
+            "gateway": "127.0.0.1"
         }
     ],
     "ssh_port": 2222,

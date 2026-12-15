@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Contributors to the Eclipse Foundation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # AutoSD examples
 
 This directory is a standalone Bazel module that consumes `score_os_images` as an

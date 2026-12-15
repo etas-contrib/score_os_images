@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Contributors to the Eclipse Foundation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # QEMU Images
 
 Bazel definitions for the QEMU images used by the

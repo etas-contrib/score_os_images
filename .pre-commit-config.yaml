@@ -1,0 +1,76 @@
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-shebang-scripts-are-executable
+        # Bazel makes the expanded script executable, not its source template.
+        exclude: ^score/boot/uboot/compile_boot_script\.sh\.tpl$
+      - id: check-executables-have-shebangs
+      - id: check-added-large-files
+        args: [--maxkb=125, --enforce-all]
+        exclude: ^MODULE\.bazel\.lock$
+  - repo: https://github.com/eclipse-score/tooling
+    rev: 31ff8eee214e4e97ef8f5cb46e443273515b63ec
+    hooks:
+      - id: copyright
+  - repo: https://codeberg.org/fsfe/reuse-tool
+    rev: a1bb792acda6fd0724936b4ebbdbc8eceb9c0459 # v6.2.0
+    hooks:
+      - id: reuse-lint-file
+  - repo: local
+    hooks:
+      - id: bzlmod-tidy
+        name: bazel mod tidy
+        entry: bazel mod tidy
+        language: system
+        pass_filenames: false
+      - id: bzlmod-lockfile
+        name: bazel mod deps lockfile check
+        entry: bazel mod deps --lockfile_mode=update
+        language: system
+        pass_filenames: false
+      - id: yamlfmt
+        name: yamlfmt
+        entry: .devcontainer/run-tool yamlfmt
+        language: system
+        types: [yaml]
+      - id: ruff-format
+        name: ruff format
+        entry: .devcontainer/run-tool ruff format
+        language: system
+        types: [python]
+      - id: buildifier
+        name: buildifier
+        entry: .devcontainer/run-tool buildifier
+        language: system
+        types: [bazel]
+      - id: actionlint
+        name: actionlint
+        entry: .devcontainer/run-tool actionlint
+        language: system
+        files: ^\.github/workflows/.*\.(yml|yaml)$
+      - id: shellcheck
+        name: shellcheck
+        entry: .devcontainer/run-tool shellcheck
+        language: system
+        types: [shell]
+      - id: ruff-check
+        name: ruff check
+        entry: .devcontainer/run-tool ruff check
+        language: system
+        types: [python]

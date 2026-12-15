@@ -1,5 +1,9 @@
 #!/usr/bin/make -f
 
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# SPDX-License-Identifier: Apache-2.0
+
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 
 PREFIX = /opt/lisa-libc

@@ -13,9 +13,6 @@
 
 import json
 
-import paramiko
-import pytest
-
 
 def test_distro(target):
     expected = [

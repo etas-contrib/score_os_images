@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Contributors to the Eclipse Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 [Unit]
 Description=Enable multicast and add 224.0.0.0/4 route
 Wants=network-online.target

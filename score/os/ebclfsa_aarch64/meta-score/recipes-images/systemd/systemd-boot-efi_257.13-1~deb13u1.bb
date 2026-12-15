@@ -21,5 +21,3 @@ SRC_URI[deb1.md5sum] = "b98b0edbdba678b7979cfefb26410fcd"
 SRC_URI[deb1.sha1sum] = "da0023d6c8fd04220dd9cbd6bfb69cc81082994f"
 SRC_URI[deb1.sha256sum] = "0e4529d9a72b35c31f34151ef8a0df20f322cfef679f4f5439394e60505b91a2"
 SRC_URI[deb1.sha512sum] = "a5f3b7bf5f818d765dbfd55e362d52e89478f8ad173fa3b7330d9e18dfc2cb788ef4d61f41a2f09a6b07a20b9b6a56e772e2d7b928c1a4ccbd2363e5d93d1851"
-
-
