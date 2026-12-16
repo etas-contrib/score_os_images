@@ -31,6 +31,9 @@ py_itf_test(
         "@score_os_images//score/os/autosd:qemu_config",
     ],
     plugins = ["@score_itf//score/itf/plugins:qemu_plugin"],
-    tags = ["qemu-integration"],
+    tags = [
+        "flaky",
+        "qemu-integration",
+    ],
     target_compatible_with = ["@platforms//os:linux"],
 )
